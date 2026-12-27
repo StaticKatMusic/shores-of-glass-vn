@@ -1,0 +1,1492 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Shores of Glass — Pillar I Test Run</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Expressive Typography: Cinzel, Inter, JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --ink: #0f0d15;
+      --dusk-top: #181329;
+      --dusk-mid: #3a274f;
+      --dusk-low: #6d3b5b;
+      --amber: #f5b96b;
+      --pearl-teal: #5eead4;
+      --lapis-blue: #3b82f6;
+      --box-bg: rgba(14, 12, 22, 0.94);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: var(--dusk-top);
+      font-family: 'Inter', system-ui, sans-serif;
+      color: #f8f5f0;
+    }
+
+    .font-display { font-family: 'Cinzel', Georgia, serif; }
+    .font-mono-ui { font-family: 'JetBrains Mono', monospace; }
+
+    /* TCOAAL-inspired sharp ink borders */
+    .vn-frame {
+      border: 2.5px solid #e7e0d2;
+      box-shadow: 0 0 0 3px #0c0a10, 0 14px 36px rgba(0, 0, 0, 0.75);
+      background: var(--box-bg);
+    }
+
+    .ink-pill {
+      border: 2px solid #0c0a10;
+      box-shadow: 0 3px 0 #0c0a10;
+    }
+
+    .dusk-sky {
+      background: linear-gradient(180deg, #141024 0%, #2b1d42 36%, #5c3357 70%, #9b5b63 100%);
+    }
+
+    .boardwalk-deck {
+      background-color: #2c1d18;
+      background-image:
+        repeating-linear-gradient(
+          90deg,
+          rgba(8, 6, 12, 0.45) 0px,
+          rgba(8, 6, 12, 0.45) 2px,
+          transparent 2px,
+          transparent 52px
+        ),
+        linear-gradient(180deg, #3c261f 0%, #281914 60%, #1b110d 100%);
+      border-top: 3px solid #0c0a10;
+    }
+
+    /* Animated ocean wave highlight */
+    @keyframes waveShift {
+      0%, 100% { transform: translateX(0); }
+      50% { transform: translateX(-24px); }
+    }
+    .wave-anim { animation: waveShift 8s ease-in-out infinite; }
+
+    /* Floating hotspot prompt */
+    @keyframes floatPrompt {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+    }
+    .prompt-bob { animation: floatPrompt 1.8s ease-in-out infinite; }
+
+    /* Mini sprite walk bob */
+    @keyframes spriteWalk {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      25% { transform: translateY(-5px) rotate(-3deg); }
+      75% { transform: translateY(-5px) rotate(3deg); }
+    }
+    .is-walking svg,
+    .is-walking img {
+      animation: spriteWalk 0.32s ease-in-out infinite;
+    }
+
+    /* Active button pulse when near hotspot */
+    @keyframes interactGlow {
+      0%, 100% { box-shadow: 0 0 0 2px #0c0a10, 0 0 12px rgba(245, 185, 107, 0.45); }
+      50% { box-shadow: 0 0 0 2px #0c0a10, 0 0 24px rgba(245, 185, 107, 0.9); }
+    }
+    .interact-ready {
+      background: linear-gradient(135deg, #fbbf24, #d97706) !important;
+      color: #120d16 !important;
+      animation: interactGlow 1.1s ease-in-out infinite;
+    }
+
+    /* Prevent touch scrolling/canceling when holding D-pad */
+    .dpad-btn {
+      touch-action: none;
+    }
+    #cgOverlay.cg-hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    #worldStage {
+      transition: filter 0.35s ease, transform 0.35s ease;
+    }
+    body.in-cg #worldStage {
+      filter: brightness(0.62) saturate(0.78);
+    }
+
+    /* Framed CG Cut-In Overlay (Pure Pitch Black + Crisp Off-White Frame) */
+    #framedCgOverlay {
+      transition: opacity 0.32s ease, visibility 0.32s ease;
+    }
+    #framedCgOverlay.cg-hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    .cg-frame-card {
+      border: 4px solid #eae6ef;
+      box-shadow: 0 18px 48px rgba(0, 0, 0, 0.92);
+      background: #14121b;
+    }
+
+    /* Dialogue Box matching TCOAAL Screenshot 1 */
+    .tcoaal-box {
+      background: linear-gradient(180deg, rgba(24, 22, 28, 0.92) 0%, rgba(16, 14, 19, 0.96) 100%);
+      border: 1.5px solid rgba(235, 228, 220, 0.28);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.72);
+      backdrop-filter: blur(2px);
+    }
+
+    /* Pearl slide onto Lapis's side */
+    .pearl-slide-left {
+      transform: translateX(-18px) scale(0.96);
+    }
+    .lapis-shift-right {
+      transform: translateX(46px) scale(0.94);
+    }
+
+    /* Landscape-Only Portrait Lock Overlay (Mobile / Narrow Portrait) */
+    #landscapeLockOverlay {
+      display: none;
+    }
+    @media (orientation: portrait) and (max-width: 900px) {
+      #landscapeLockOverlay {
+        display: flex !important;
+      }
+    }
+
+    /* TCOAAL Opposite-Side Bust Framing */
+    #leftBustCluster {
+      position: absolute;
+      bottom: 0;
+      left: 2%;
+      display: flex;
+      align-items: flex-end;
+      z-index: 10;
+      pointer-events: none;
+      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), bottom 0.25s ease;
+    }
+    #rightBustCluster {
+      position: absolute;
+      bottom: 0;
+      right: 2%;
+      display: flex;
+      align-items: flex-end;
+      z-index: 10;
+      pointer-events: none;
+      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), bottom 0.25s ease;
+    }
+
+    /* Dynamic Lead Swapping when sharing the left side (Scene 2) */
+    #leftBustCluster.shared-side {
+      position: absolute;
+      width: 260px;
+      height: 100%;
+      pointer-events: none;
+    }
+    #leftBustCluster.shared-side .portrait-slot {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), filter 0.3s ease, opacity 0.35s ease;
+    }
+    #leftBustCluster.shared-side .slot-offstage {
+      transform: translateX(-125%) scale(0.92);
+      opacity: 0;
+      z-index: 10;
+    }
+    #leftBustCluster.shared-side .slot-lead {
+      transform: translateX(56px) scale(1.04);
+      z-index: 25;
+      filter: brightness(1) saturate(1.05);
+      opacity: 1;
+    }
+    #leftBustCluster.shared-side .slot-support {
+      transform: translateX(-14px) scale(0.93);
+      z-index: 15;
+      filter: brightness(0.72) saturate(0.82);
+      opacity: 0.96;
+    }
+
+    /* Mobile & Short Landscape Positioning: Busts sit cleanly ABOVE the compact dialogue box */
+    :root {
+      --dialogue-h: 122px;
+    }
+    @media (max-width: 900px), (max-height: 560px) {
+      :root {
+        --dialogue-h: 112px;
+      }
+      #leftBustCluster,
+      #rightBustCluster {
+        bottom: calc(var(--dialogue-h) - 2px) !important;
+      }
+      #leftBustCluster .portrait-slot,
+      #rightBustCluster .portrait-slot {
+        height: min(62vh, 270px) !important;
+        width: auto !important;
+        max-width: 44vw;
+      }
+      #drunkSlot {
+        height: min(56vh, 240px) !important;
+        width: auto !important;
+        max-width: 44vw;
+      }
+      #leftBustCluster.shared-side .portrait-slot {
+        bottom: 0;
+      }
+      #leftBustCluster.shared-side .slot-lead {
+        transform: translateX(34px) scale(1.02);
+      }
+      #leftBustCluster.shared-side .slot-support {
+        transform: translateX(-18px) scale(0.9);
+      }
+      #dialogueBox {
+        min-height: 88px;
+        padding: 0.65rem 1rem;
+      }
+      #speakerNameplate {
+        font-size: 0.85rem;
+        margin-bottom: 0.2rem;
+      }
+      #dialogueText {
+        font-size: 0.9rem;
+        line-height: 1.38;
+      }
+    }
+
+    /* Speaking bounce for close-up bust portraits */
+    @keyframes speakBounce {
+      0% { transform: translateY(0) scale(1); }
+      40% { transform: translateY(-8px) scale(1.02); }
+      100% { transform: translateY(0) scale(1); }
+    }
+    .speaking-bounce {
+      animation: speakBounce 0.28s ease-out;
+    }
+
+    /* Screen shake on throat clear / tension */
+    @keyframes screenShake {
+      0%, 100% { transform: translate(0, 0); }
+      20% { transform: translate(-8px, 4px); }
+      40% { transform: translate(8px, -3px); }
+      60% { transform: translate(-5px, -2px); }
+      80% { transform: translate(5px, 3px); }
+    }
+    .shake-now {
+      animation: screenShake 0.38s cubic-bezier(.36,.07,.19,.97) both;
+    }
+
+    /* Blinking VN advance caret */
+    @keyframes caretBlink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.15; }
+    }
+    .caret-blink { animation: caretBlink 0.9s infinite; }
+
+    /* Control switch banner */
+    @keyframes bannerPop {
+      0% { opacity: 0; transform: translate(-50%, -18px); }
+      15% { opacity: 1; transform: translate(-50%, 0); }
+      85% { opacity: 1; transform: translate(-50%, 0); }
+      100% { opacity: 0; transform: translate(-50%, -12px); }
+    }
+    .banner-anim {
+      animation: bannerPop 2.4s ease forwards;
+    }
+
+    /* Choice buttons */
+    .vn-choice {
+      border: 2px solid #cbd5e1;
+      background: rgba(18, 15, 28, 0.95);
+      box-shadow: 0 4px 0 #09070d;
+      transition: transform 0.12s ease, border-color 0.12s ease, background 0.12s ease;
+    }
+    .vn-choice:hover, .vn-choice:active {
+      border-color: #fbbf24;
+      background: rgba(38, 28, 52, 0.98);
+      transform: translateX(4px);
+    }
+
+    /* Warm lamp glow */
+    .lamp-glow {
+      filter: drop-shadow(0 0 10px rgba(245, 185, 107, 0.95));
+    }
+
+    /* Dim non-speaking portrait */
+    .portrait-slot {
+      transition: filter 0.25s ease, transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease;
+    }
+    .portrait-dim {
+      filter: brightness(0.55) saturate(0.75);
+    }
+  </style>
+</head>
+<body class="w-full h-full relative overflow-hidden">
+
+  <!-- LANDSCAPE-ONLY PORTRAIT LOCK OVERLAY (Mobile / Narrow Portrait) -->
+  <div id="landscapeLockOverlay" class="fixed inset-0 z-[100] bg-[#0b0e17] text-stone-100 flex-col items-center justify-center p-8 text-center select-none">
+    <div class="w-24 h-24 mb-6 text-amber-300 flex items-center justify-center">
+      <svg viewBox="0 0 64 64" class="w-20 h-20 animate-bounce" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="20" y="8" width="24" height="44" rx="4" />
+        <line x1="28" y1="46" x2="36" y2="46" />
+        <path d="M52 24 A18 18 0 0 1 42 50" stroke="#93c5fd" stroke-width="2.5" />
+        <polyline points="46,44 41,50 48,52" stroke="#93c5fd" stroke-width="2.5" />
+      </svg>
+    </div>
+    <h2 class="font-display text-2xl font-bold tracking-wider text-amber-200 mb-2">
+      Rotate to Landscape
+    </h2>
+    <p class="text-sm text-stone-300 max-w-xs leading-relaxed">
+      Please rotate your device to <strong>Landscape</strong> to play.
+    </p>
+  </div>
+
+  <!-- TOP COMPACT HUD -->
+  <header class="fixed top-0 left-0 right-0 z-40 flex flex-wrap items-start justify-between gap-2 p-2.5 sm:p-4 pointer-events-none">
+    <!-- Left: Objective & Active Character Badge -->
+    <div class="pointer-events-auto flex flex-col gap-1.5 max-w-[260px] sm:max-w-sm">
+      <div class="ink-pill bg-[#120f1c]/92 border-stone-500/50 rounded-xl px-3 py-1.5 flex items-center gap-2">
+        <span id="controlDot" class="w-2.5 h-2.5 rounded-full bg-teal-300 shadow-[0_0_8px_rgba(94,234,212,0.9)]"></span>
+        <span id="controlBadge" class="font-mono-ui text-[11px] font-semibold tracking-wider uppercase text-teal-100">
+          Controlling: PEARL
+        </span>
+      </div>
+      <div class="ink-pill bg-[#120f1c]/88 border-amber-300/35 rounded-xl px-3 py-1.5 text-xs text-amber-100">
+        <span class="font-mono-ui text-[10px] uppercase tracking-wider text-amber-300/90 mr-1.5">Obj:</span>
+        <span id="objectiveText" class="font-medium">Walk up to the Milkshake Stand</span>
+      </div>
+    </div>
+
+    <!-- Right: Sprout Pillar Bar + Audio + Swap Art + Reset -->
+    <div class="pointer-events-auto flex items-center gap-1.5 sm:gap-2">
+      <div class="hidden sm:flex ink-pill bg-[#120f1c]/90 rounded-xl px-2.5 py-1.5 items-center gap-2 text-[10px] font-mono-ui text-stone-200">
+        <span class="text-emerald-300">🌱</span>
+        <span id="sproutLabel">Pillar I: Friendship</span>
+        <div class="w-12 h-1.5 rounded-full bg-stone-700 overflow-hidden">
+          <div id="sproutBarFill" class="h-full bg-amber-300 transition-all duration-500" style="width: 20%"></div>
+        </div>
+      </div>
+
+      <button
+        id="audioBtn"
+        onclick="toggleMute()"
+        class="ink-pill bg-[#181326]/95 hover:bg-[#2a223f] rounded-xl px-2.5 py-1.5 text-xs font-medium flex items-center gap-1 text-stone-100"
+        title="Toggle WebAudio SFX"
+      >
+        <span id="audioIcon">🔊</span>
+      </button>
+
+      <button
+        onclick="toggleSwapDrawer()"
+        class="ink-pill bg-[#181326]/95 hover:bg-[#2a223f] rounded-xl px-2.5 py-1.5 text-xs font-medium text-sky-200 flex items-center gap-1"
+      >
+        <span>🎨</span>
+        <span class="hidden sm:inline">Swap Art</span>
+      </button>
+
+      <button
+        onclick="resetTestRun()"
+        class="ink-pill bg-[#181326]/95 hover:bg-[#2a223f] rounded-xl px-2.5 py-1.5 text-xs font-medium text-amber-200"
+        title="Restart test run"
+      >
+        ↺
+      </button>
+    </div>
+  </header>
+
+  <!-- Control Switch Banner -->
+  <div id="switchBanner" class="hidden fixed top-24 left-1/2 z-50 pointer-events-none">
+    <div class="vn-frame rounded-xl px-5 py-2 font-display text-sm sm:text-base tracking-widest uppercase text-blue-200">
+      Now controlling: LAPIS
+    </div>
+  </div>
+
+  <!-- Swap Art Drawer -->
+  <aside id="swapDrawer" class="hidden fixed top-16 right-3 sm:right-4 z-50 w-72 vn-frame rounded-2xl p-4 space-y-2.5 text-xs">
+    <div class="flex items-center justify-between border-b border-stone-600/50 pb-2">
+      <span class="font-display font-bold tracking-wider text-amber-200">Swap Custom Art</span>
+      <button onclick="toggleSwapDrawer()" class="text-stone-400 hover:text-white px-1.5">✕</button>
+    </div>
+    <p class="text-[11px] text-stone-300 leading-snug">
+      Upload PNG/JPG files to override the default angular SVG sprites or close-up bust portraits.
+    </p>
+    <div class="space-y-1.5 font-medium">
+      <label class="block cursor-pointer rounded-lg border border-teal-400/40 bg-teal-950/50 hover:bg-teal-900/60 px-3 py-2 text-center text-teal-100">
+        Pearl Mini-Sprite
+        <input type="file" accept="image/*" class="hidden" onchange="handleArtUpload(event, 'pearlMini')" />
+      </label>
+      <label class="block cursor-pointer rounded-lg border border-blue-400/40 bg-blue-950/50 hover:bg-blue-900/60 px-3 py-2 text-center text-blue-100">
+        Lapis Mini-Sprite
+        <input type="file" accept="image/*" class="hidden" onchange="handleArtUpload(event, 'lapisMini')" />
+      </label>
+      <label class="block cursor-pointer rounded-lg border border-teal-400/40 bg-teal-950/50 hover:bg-teal-900/60 px-3 py-2 text-center text-teal-100">
+        Pearl CG Bust Portrait
+        <input type="file" accept="image/*" class="hidden" onchange="handleArtUpload(event, 'pearlCg')" />
+      </label>
+      <label class="block cursor-pointer rounded-lg border border-blue-400/40 bg-blue-950/50 hover:bg-blue-900/60 px-3 py-2 text-center text-blue-100">
+        Lapis CG Bust Portrait
+        <input type="file" accept="image/*" class="hidden" onchange="handleArtUpload(event, 'lapisCg')" />
+      </label>
+      <button onclick="restoreDefaultArt()" class="w-full py-1.5 text-[11px] text-rose-300 hover:underline">
+        Restore default SVG art
+      </button>
+    </div>
+  </aside>
+
+  <!-- PLAYABLE BOARDWALK WORLD STAGE -->
+  <main id="worldStage" class="relative w-full h-full dusk-sky overflow-hidden">
+    <!-- Stars & Moon -->
+    <svg class="absolute inset-0 w-full h-[55%] pointer-events-none" viewBox="0 0 1200 400" preserveAspectRatio="xMidYMin slice">
+      <circle cx="140" cy="60" r="1.8" fill="#f8fafc" opacity="0.8"/>
+      <circle cx="310" cy="105" r="1.5" fill="#f8fafc" opacity="0.65"/>
+      <circle cx="520" cy="48" r="2.2" fill="#f8fafc" opacity="0.85"/>
+      <circle cx="760" cy="88" r="1.6" fill="#f8fafc" opacity="0.7"/>
+      <circle cx="1040" cy="62" r="2" fill="#f8fafc" opacity="0.8"/>
+      <circle cx="910" cy="260" r="54" fill="#f8d29c" opacity="0.88"/>
+      <circle cx="910" cy="260" r="88" fill="#f5b96b" opacity="0.18"/>
+    </svg>
+
+    <!-- Ocean Horizon -->
+    <div class="absolute left-0 right-0 bottom-[35%] h-[23%] bg-gradient-to-b from-[#2f284c] via-[#1f2947] to-[#121a30] border-t-2 border-[#0c0a10] overflow-hidden pointer-events-none">
+      <svg class="wave-anim w-[125%] h-full opacity-50" viewBox="0 0 1200 140" preserveAspectRatio="none">
+        <path d="M0 32 Q160 18 320 32 T640 32 T960 32 T1280 32" fill="none" stroke="#f5b96b" stroke-width="3" stroke-linecap="round"/>
+        <path d="M0 70 Q180 56 360 70 T720 70 T1080 70 T1440 70" fill="none" stroke="#93c5fd" stroke-width="2.5" stroke-linecap="round"/>
+        <path d="M0 108 Q140 96 280 108 T560 108 T840 108 T1120 108" fill="none" stroke="#cbd5e1" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+    </div>
+
+    <!-- Overhead Amber Boardwalk String Lights -->
+    <svg class="absolute top-[10%] left-0 w-full h-[14%] pointer-events-none z-10" viewBox="0 0 1200 120" preserveAspectRatio="none">
+      <path d="M0 24 Q300 92 600 32 T1200 22" fill="none" stroke="#0c0a10" stroke-width="3"/>
+      <g class="lamp-glow">
+        <circle cx="150" cy="54" r="5.5" fill="#fde68a" stroke="#0c0a10" stroke-width="1.5"/>
+        <circle cx="300" cy="64" r="5.5" fill="#fbbf24" stroke="#0c0a10" stroke-width="1.5"/>
+        <circle cx="450" cy="54" r="5.5" fill="#fde68a" stroke="#0c0a10" stroke-width="1.5"/>
+        <circle cx="750" cy="48" r="5.5" fill="#fbbf24" stroke="#0c0a10" stroke-width="1.5"/>
+        <circle cx="900" cy="54" r="5.5" fill="#fde68a" stroke="#0c0a10" stroke-width="1.5"/>
+        <circle cx="1050" cy="40" r="5.5" fill="#fbbf24" stroke="#0c0a10" stroke-width="1.5"/>
+      </g>
+    </svg>
+
+    <!-- Boardwalk Wooden Planks -->
+    <div id="boardwalkDeck" class="absolute left-0 right-0 bottom-0 h-[38%] boardwalk-deck z-[3]">
+      <!-- Back Wooden Railing -->
+      <div class="absolute -top-9 left-0 right-0 h-9 border-t-[3px] border-[#0c0a10] bg-[#2f201b] flex justify-around items-stretch pointer-events-none">
+        <div class="w-3 bg-[#1d130f] border-x-2 border-[#0c0a10]"></div>
+        <div class="w-3 bg-[#1d130f] border-x-2 border-[#0c0a10]"></div>
+        <div class="w-3 bg-[#1d130f] border-x-2 border-[#0c0a10]"></div>
+        <div class="w-3 bg-[#1d130f] border-x-2 border-[#0c0a10]"></div>
+        <div class="w-3 bg-[#1d130f] border-x-2 border-[#0c0a10]"></div>
+      </div>
+
+      <!-- HOTSPOT: Milkshake Stand (Left-Center/Right) -->
+      <div id="hs-milkshake" class="absolute right-[6%] sm:right-[10%] -top-[168px] w-40 sm:w-48 h-[175px] flex flex-col items-center justify-end pointer-events-none z-10">
+        <div id="badge-milkshake" class="prompt-bob mb-2 px-3 py-1 rounded-full bg-amber-400 text-[#120d16] border-2 border-[#0c0a10] font-mono-ui text-xs font-bold shadow-lg">
+          [ ! ] Stand
+        </div>
+        <svg viewBox="0 0 180 160" class="w-full h-full drop-shadow-[0_6px_12px_rgba(0,0,0,0.65)]">
+          <rect x="14" y="48" width="152" height="108" rx="4" fill="#2d2029" stroke="#0c0a10" stroke-width="4"/>
+          <rect x="24" y="64" width="132" height="44" fill="#18111b" stroke="#0c0a10" stroke-width="3"/>
+          <rect x="28" y="68" width="124" height="36" fill="#f5b96b" opacity="0.22"/>
+          <!-- Blender & Cups -->
+          <rect x="64" y="84" width="14" height="22" rx="2" fill="#99f6e4" stroke="#0c0a10" stroke-width="2"/>
+          <rect x="86" y="86" width="12" height="20" rx="2" fill="#fbcfe8" stroke="#0c0a10" stroke-width="2"/>
+          <rect x="104" y="86" width="12" height="20" rx="2" fill="#93c5fd" stroke="#0c0a10" stroke-width="2"/>
+          <rect x="10" y="106" width="160" height="12" fill="#4f332c" stroke="#0c0a10" stroke-width="3"/>
+          <!-- Striped Awning -->
+          <path d="M4 52 L18 22 H162 L176 52 Z" fill="#9f2a4c" stroke="#0c0a10" stroke-width="4"/>
+          <path d="M36 22 L28 52 H54 L58 22 Z" fill="#f3e8d8"/>
+          <path d="M80 22 L76 52 H102 L100 22 Z" fill="#f3e8d8"/>
+          <path d="M124 22 L128 52 H152 L144 22 Z" fill="#f3e8d8"/>
+          <rect x="34" y="3" width="112" height="22" rx="3" fill="#f5b96b" stroke="#0c0a10" stroke-width="3"/>
+          <text x="90" y="18" text-anchor="middle" font-family="Cinzel, serif" font-size="10.5" font-weight="700" fill="#120d16">SHAKES</text>
+        </svg>
+      </div>
+
+      <!-- HOTSPOT: Ocean Railing (Left side) -->
+      <div id="hs-railing" class="absolute left-[8%] sm:left-[12%] -top-[82px] w-32 sm:w-40 h-[86px] flex flex-col items-center justify-end pointer-events-none z-10">
+        <div id="badge-railing" class="hidden prompt-bob mb-2 px-3 py-1 rounded-full bg-sky-300 text-[#0f172a] border-2 border-[#0c0a10] font-mono-ui text-xs font-bold shadow-lg">
+          [ ! ] Railing
+        </div>
+        <svg viewBox="0 0 150 64" class="w-full h-full drop-shadow">
+          <rect x="8" y="14" width="134" height="12" rx="2" fill="#4f332c" stroke="#0c0a10" stroke-width="3"/>
+          <rect x="12" y="28" width="126" height="10" rx="2" fill="#3a2520" stroke="#0c0a10" stroke-width="3"/>
+          <rect x="18" y="38" width="12" height="22" fill="#231613" stroke="#0c0a10" stroke-width="2.5"/>
+          <rect x="120" y="38" width="12" height="22" fill="#231613" stroke="#0c0a10" stroke-width="2.5"/>
+          <circle cx="75" cy="14" r="4" fill="#fbbf24" class="lamp-glow" opacity="0.65"/>
+        </svg>
+      </div>
+
+      <!-- MINI SPRITE: LAPIS LAZULI -->
+      <div id="lapisSprite" class="absolute w-20 h-28 sm:w-24 sm:h-32 -ml-10 -mt-24 pointer-events-none z-20">
+        <div class="w-full h-full flex items-end justify-center">
+          <img id="lapisMiniCustom" class="hidden w-full h-full object-contain" alt="Lapis mini sprite" />
+          <svg id="lapisMiniSvg" viewBox="0 0 96 118" class="w-full h-full drop-shadow-[0_4px_4px_rgba(0,0,0,0.6)]">
+            <ellipse cx="48" cy="110" rx="18" ry="5" fill="rgba(0,0,0,0.45)"/>
+            <rect x="39" y="92" width="7" height="17" fill="#38bdf8" stroke="#0c0a10" stroke-width="2.4"/>
+            <rect x="50" y="92" width="7" height="17" fill="#38bdf8" stroke="#0c0a10" stroke-width="2.4"/>
+            <!-- Blue pants -->
+            <path d="M33 64 H63 L67 97 H50 L48 80 L46 97 H29 Z" fill="#1e3a8a" stroke="#0c0a10" stroke-width="2.8" stroke-linejoin="round"/>
+            <!-- Gold ribbon tie -->
+            <rect x="33" y="61" width="30" height="6" fill="#fbbf24" stroke="#0c0a10" stroke-width="2"/>
+            <path d="M48 66 L41 79 M48 66 L56 78" stroke="#fbbf24" stroke-width="3.2" stroke-linecap="round"/>
+            <!-- Crop top -->
+            <path d="M37 48 H59 L61 60 H35 Z" fill="#2563eb" stroke="#0c0a10" stroke-width="2.6"/>
+            <path d="M37 50 L28 66 M59 50 L68 66" stroke="#38bdf8" stroke-width="4.8" stroke-linecap="round"/>
+            <!-- Angular bob hair -->
+            <path d="M25 36 L30 16 L48 12 L66 16 L71 36 L75 49 H21 Z" fill="#1d4ed8" stroke="#0c0a10" stroke-width="2.8" stroke-linejoin="round"/>
+            <circle cx="48" cy="34" r="13.5" fill="#38bdf8" stroke="#0c0a10" stroke-width="2.6"/>
+            <circle cx="43" cy="34" r="2.5" fill="#0c0a10"/>
+            <circle cx="53" cy="34" r="2.5" fill="#0c0a10"/>
+            <path d="M43 41 H53" stroke="#0c0a10" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </div>
+      </div>
+
+      <!-- MINI SPRITE: PEARL -->
+      <div id="pearlSprite" class="absolute w-20 h-28 sm:w-24 sm:h-32 -ml-10 -mt-24 pointer-events-none z-30">
+        <div class="w-full h-full flex items-end justify-center">
+          <img id="pearlMiniCustom" class="hidden w-full h-full object-contain" alt="Pearl mini sprite" />
+          <svg id="pearlMiniSvg" viewBox="0 0 96 118" class="w-full h-full drop-shadow-[0_4px_4px_rgba(0,0,0,0.6)]">
+            <ellipse cx="48" cy="110" rx="18" ry="5" fill="rgba(0,0,0,0.45)"/>
+            <ellipse cx="41" cy="107" rx="6" ry="3.2" fill="#f9a8d4" stroke="#0c0a10" stroke-width="2.2"/>
+            <ellipse cx="55" cy="107" rx="6" ry="3.2" fill="#f9a8d4" stroke="#0c0a10" stroke-width="2.2"/>
+            <path d="M38 66 H58 L60 104 H51 L48 83 L45 104 H36 Z" fill="#475569" stroke="#0c0a10" stroke-width="2.8" stroke-linejoin="round"/>
+            <!-- Teal jacket -->
+            <rect x="36" y="48" width="24" height="20" rx="3" fill="#2dd4bf" stroke="#0c0a10" stroke-width="2.6"/>
+            <path d="M36 48 L25 54 L29 64 L36 60 Z" fill="#5eead4" stroke="#0c0a10" stroke-width="2.4"/>
+            <path d="M60 48 L71 54 L67 64 L60 60 Z" fill="#5eead4" stroke="#0c0a10" stroke-width="2.4"/>
+            <!-- Peach pointed hair -->
+            <path d="M30 42 L21 26 L37 16 L62 16 L75 28 L65 42 Z" fill="#f5b79f" stroke="#0c0a10" stroke-width="2.8" stroke-linejoin="round"/>
+            <circle cx="48" cy="34" r="13" fill="#f7f1e3" stroke="#0c0a10" stroke-width="2.5"/>
+            <ellipse cx="48" cy="23" rx="4.2" ry="2.8" fill="#ffffff" stroke="#0c0a10" stroke-width="1.8"/>
+            <circle cx="43" cy="34" r="2.4" fill="#0f766e"/>
+            <circle cx="53" cy="34" r="2.4" fill="#0f766e"/>
+            <path d="M44 41 Q48 44 52 41" fill="none" stroke="#0c0a10" stroke-width="1.9" stroke-linecap="round"/>
+          </svg>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mobile Touch D-Pad (Bottom Left) -->
+    <div class="fixed bottom-4 left-4 z-30 grid grid-cols-3 gap-1.5 w-36 h-36">
+      <div></div>
+      <button data-dir="up" class="dpad-btn ink-pill bg-[#181326]/90 text-stone-100 rounded-xl font-bold text-lg flex items-center justify-center active:bg-amber-400 active:text-black">▲</button>
+      <div></div>
+      <button data-dir="left" class="dpad-btn ink-pill bg-[#181326]/90 text-stone-100 rounded-xl font-bold text-lg flex items-center justify-center active:bg-amber-400 active:text-black">◀</button>
+      <div class="rounded-full bg-black/35 m-3 border border-white/10"></div>
+      <button data-dir="right" class="dpad-btn ink-pill bg-[#181326]/90 text-stone-100 rounded-xl font-bold text-lg flex items-center justify-center active:bg-amber-400 active:text-black">▶</button>
+      <div></div>
+      <button data-dir="down" class="dpad-btn ink-pill bg-[#181326]/90 text-stone-100 rounded-xl font-bold text-lg flex items-center justify-center active:bg-amber-400 active:text-black">▼</button>
+      <div></div>
+    </div>
+
+    <!-- Mobile Interact Button (Bottom Right) -->
+    <div class="fixed bottom-5 right-5 z-30 flex flex-col items-end gap-2">
+      <div id="promptHint" class="hidden font-mono-ui text-[10px] uppercase tracking-wider bg-black/75 border border-amber-300/45 text-amber-200 px-2.5 py-1 rounded-lg">
+        Tap / Space / E
+      </div>
+      <button
+        id="interactBtn"
+        type="button"
+        onclick="handleInteract()"
+        class="ink-pill bg-[#181326]/95 text-stone-200 rounded-full w-20 h-20 font-display font-bold text-xs tracking-wider uppercase flex items-center justify-center transition-all"
+      >
+        Act
+      </button>
+    </div>
+  </main>
+
+  <!-- TCOAAL-STYLE DIALOGUE BUST OVERLAY (Boardwalk stays visible behind!) -->
+  <section id="cgOverlay" class="cg-hidden fixed inset-0 z-50 flex flex-col justify-end overflow-hidden">
+    <!-- Bust Portrait Stage anchored bottom-left & bottom-right -->
+    <div class="absolute inset-0 pointer-events-none overflow-hidden">
+      <!-- LEFT CLUSTER: Lapis (or Pearl in Scene 1) -->
+      <div id="leftBustCluster" class="absolute bottom-0 left-0 sm:left-4 flex items-end z-10 transition-all duration-500">
+        <!-- Pearl Bust (slides onto Lapis's left side in Scene 2!) -->
+        <div id="pearlPortrait" class="portrait-slot w-48 sm:w-72 md:w-80 h-[285px] sm:h-[395px] md:h-[430px] flex items-end justify-center origin-bottom transition-all duration-500">
+          <img id="pearlCgCustom" class="hidden w-full h-full object-contain object-bottom" alt="Pearl CG portrait" />
+          <div id="pearlCgSvg" class="w-full h-full flex items-end justify-center"></div>
+        </div>
+      </div>
+
+      <!-- RIGHT CLUSTER: Lapis (Scene 1) OR Drunk Guys (Scene 2) -->
+      <div id="rightBustCluster" class="absolute bottom-0 right-0 sm:right-4 flex items-end z-10 transition-all duration-500">
+        <div id="lapisPortrait" class="portrait-slot w-48 sm:w-72 md:w-80 h-[280px] sm:h-[385px] md:h-[420px] flex items-end justify-center origin-bottom transition-all duration-500">
+          <img id="lapisCgCustom" class="hidden w-full h-full object-contain object-bottom" alt="Lapis CG portrait" />
+          <div id="lapisCgSvg" class="w-full h-full flex items-end justify-center"></div>
+        </div>
+
+        <!-- 3 Drunk Guys Silhouettes (Scene 2 right side) -->
+        <div id="drunkSlot" class="hidden w-56 sm:w-80 md:w-[370px] h-[270px] sm:h-[350px] opacity-95 transition-all duration-500">
+          <svg viewBox="0 0 420 320" class="w-full h-full drop-shadow-[0_0_24px_rgba(0,0,0,0.9)]">
+            <path d="M55 320 L70 175 L125 160 L155 190 L165 320 Z" fill="#17121c" stroke="#94a3b8" stroke-width="3"/>
+            <circle cx="110" cy="128" r="32" fill="#1f1826" stroke="#94a3b8" stroke-width="3"/>
+            <path d="M98 134 Q112 140 124 132" stroke="#cbd5e1" stroke-width="2.5" fill="none"/>
+            <path d="M155 320 L168 155 L220 142 L262 162 L275 320 Z" fill="#120d17" stroke="#e2e8f0" stroke-width="3.5"/>
+            <circle cx="215" cy="108" r="35" fill="#1b1422" stroke="#e2e8f0" stroke-width="3.5"/>
+            <path d="M200 116 L228 112" stroke="#e2e8f0" stroke-width="3" fill="none"/>
+            <path d="M275 320 L282 180 L330 165 L368 188 L378 320 Z" fill="#17121c" stroke="#94a3b8" stroke-width="3"/>
+            <circle cx="326" cy="134" r="30" fill="#1f1826" stroke="#94a3b8" stroke-width="3"/>
+          </svg>
+        </div>
+      </div>
+    </div>
+
+    <!-- Centered Bottom Dialogue & Choice Panel (overlapping busts) -->
+    <div class="relative z-20 w-full max-w-2xl mx-auto px-3 pb-4 sm:pb-6 space-y-2.5">
+      <!-- Decision Choices (Scene 2) -->
+      <div id="choiceContainer" class="hidden grid grid-cols-1 gap-2">
+        <button onclick="pickDecision('A')" class="vn-choice text-left rounded-lg px-4 py-3 text-sm sm:text-base text-stone-100">
+          <span class="font-mono-ui text-[10px] uppercase tracking-widest text-amber-300 block mb-0.5">Option A • Bold / Protective</span>
+          Step in &amp; pretend to be Lapis’s girlfriend
+        </button>
+        <button onclick="pickDecision('B')" class="vn-choice text-left rounded-lg px-4 py-3 text-sm sm:text-base text-stone-100">
+          <span class="font-mono-ui text-[10px] uppercase tracking-widest text-sky-300 block mb-0.5">Option B • Calm / Guarded</span>
+          Defuse &amp; drive them away calmly
+        </button>
+      </div>
+
+      <!-- Semi-Transparent Dark Charcoal Dialogue Box (Screenshot 1) -->
+      <div id="dialogueBox" onclick="advanceDialogue()" class="tcoaal-box rounded-md px-5 sm:px-7 py-4 min-h-[112px] flex flex-col justify-between items-center text-center cursor-pointer relative">
+        <div class="w-full">
+          <div id="speakerNameplate" class="font-display text-sm sm:text-base font-bold tracking-[0.14em] text-[#e8e3dc] mb-1.5">
+            Pearl
+          </div>
+          <p id="dialogueText" class="text-base sm:text-lg leading-relaxed text-[#f59ec4] font-medium"></p>
+        </div>
+        <span id="lineCounter" class="hidden font-mono-ui text-[10px] text-stone-400">1 / 1</span>
+        <div id="advanceCaret" class="text-[#eae6ef] text-lg leading-none caret-blink mt-1.5 select-none">
+          ⌄
+        </div>
+      </div>
+
+      <!-- End-of-Test Summary Card -->
+      <div id="summaryCard" class="hidden vn-frame rounded-xl p-5 sm:p-6 text-center space-y-3">
+        <div id="summaryTag" class="inline-block font-mono-ui text-[11px] uppercase tracking-widest px-3 py-1 rounded-full border border-amber-300/50 bg-amber-500/15 text-amber-200"></div>
+        <h2 id="summaryTitle" class="font-display text-2xl sm:text-3xl font-bold text-white"></h2>
+        <p id="summaryBody" class="text-sm sm:text-base text-stone-300 max-w-xl mx-auto leading-relaxed"></p>
+        <div class="pt-2">
+          <button onclick="resetTestRun()" class="ink-pill bg-amber-400 hover:bg-amber-300 text-[#120d16] rounded-xl px-6 py-2.5 font-display font-bold text-sm tracking-wider">
+            Replay Test Run
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRUE FRAMED CG CUT-IN OVERLAY (Pure Pitch Black + Crisp Off-White Frame, Screenshot 2) -->
+  <section id="framedCgOverlay" onclick="advanceFramedCg()" class="cg-hidden fixed inset-0 z-[60] bg-black flex flex-col items-center justify-center p-4 sm:p-8 cursor-pointer select-none">
+    <div class="w-full max-w-xl flex flex-col items-center gap-6 sm:gap-8">
+      <!-- Crisp Rectangular Framed Illustration -->
+      <div id="framedCgArtBox" class="cg-frame-card w-full max-w-md aspect-[16/9] overflow-hidden flex items-center justify-center"></div>
+
+      <!-- Centered Dark Textured Dialogue Box Below Frame -->
+      <div class="tcoaal-box w-full max-w-lg rounded-sm px-6 py-4 text-center relative">
+        <div id="framedCgSpeaker" class="font-display text-sm sm:text-base font-bold tracking-[0.14em] text-[#e8e3dc] mb-1">
+          Pearl
+        </div>
+        <p id="framedCgText" class="text-base sm:text-lg italic text-[#f59ec4] font-medium leading-relaxed"></p>
+        <div class="text-[#eae6ef] text-lg leading-none caret-blink mt-2">⌄</div>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    // --- WebAudio Synthesizer ---
+    let audioCtx = null;
+    let muted = false;
+
+    function getAudio() {
+      if (muted) return null;
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      return audioCtx;
+    }
+
+    function playTone(freq, dur = 0.08, type = 'sine', vol = 0.05) {
+      const ctx = getAudio();
+      if (!ctx) return;
+      try {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.value = freq;
+        gain.gain.setValueAtTime(vol, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + dur);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + dur);
+      } catch (_) {}
+    }
+
+    function sfxStep() { playTone(125 + Math.random() * 35, 0.05, 'triangle', 0.03); }
+    function sfxBlip(speaker) {
+      const f = speaker === 'PEARL' ? 470 : speaker === 'LAPIS' ? 310 : speaker === 'DRUNK GUYS' ? 140 : 260;
+      playTone(f, 0.04, 'sine', 0.025);
+    }
+    function sfxThroatClear() {
+      const ctx = getAudio();
+      if (!ctx) return;
+      try {
+        const len = ctx.sampleRate * 0.22;
+        const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+        const data = buf.getChannelData(0);
+        for (let i = 0; i < len; i++) {
+          data[i] = (Math.random() * 2 - 1) * Math.sin((i / len) * Math.PI);
+        }
+        const src = ctx.createBufferSource();
+        src.buffer = buf;
+        const bp = ctx.createBiquadFilter();
+        bp.type = 'bandpass';
+        bp.frequency.value = 520;
+        const gain = ctx.createGain();
+        gain.gain.value = 0.14;
+        src.connect(bp);
+        bp.connect(gain);
+        gain.connect(ctx.destination);
+        src.start();
+      } catch (_) {}
+    }
+    function sfxTensionHum() {
+      playTone(92, 0.55, 'sawtooth', 0.035);
+    }
+
+    function toggleMute() {
+      muted = !muted;
+      document.getElementById('audioIcon').textContent = muted ? '🔇' : '🔊';
+    }
+
+    // --- Expressive Angular Close-Up Bust SVGs ---
+    function pearlBustSVG(mood = 'warm') {
+      const mouth = mood === 'sharp'
+        ? `<path d="M90 198 L128 193" stroke="#0c0a10" stroke-width="4" stroke-linecap="round"/>`
+        : mood === 'blush'
+          ? `<path d="M92 195 Q110 205 128 194" stroke="#0c0a10" stroke-width="3.6" fill="none" stroke-linecap="round"/>`
+          : `<path d="M92 193 Q110 204 128 193" stroke="#0c0a10" stroke-width="3.6" fill="none" stroke-linecap="round"/>`;
+      const brows = mood === 'sharp'
+        ? `<path d="M74 134 L100 144 M142 134 L116 144" stroke="#0c0a10" stroke-width="4.5" stroke-linecap="round"/>`
+        : `<path d="M76 138 Q88 132 100 138 M116 138 Q128 132 140 138" stroke="#0c0a10" stroke-width="3" fill="none"/>`;
+      const blush = mood === 'blush'
+        ? `<ellipse cx="78" cy="176" rx="14" ry="7" fill="#fb7185" opacity="0.55"/><ellipse cx="138" cy="176" rx="14" ry="7" fill="#fb7185" opacity="0.55"/>`
+        : '';
+
+      return `
+        <svg viewBox="0 0 220 340" class="w-full h-full drop-shadow-[0_10px_24px_rgba(0,0,0,0.85)]">
+          <!-- Back peach hair -->
+          <path d="M22 162 L8 102 L48 48 L168 48 L210 108 L184 172 Z" fill="#f5b79f" stroke="#0c0a10" stroke-width="5" stroke-linejoin="round"/>
+          <!-- Neck & Teal Jacket -->
+          <rect x="94" y="210" width="32" height="36" fill="#f7f1e3" stroke="#0c0a10" stroke-width="4"/>
+          <path d="M22 340 L34 236 L94 226 L110 250 L126 226 L186 236 L198 340 Z" fill="#2dd4bf" stroke="#0c0a10" stroke-width="5" stroke-linejoin="round"/>
+          <path d="M62 238 L92 340 M158 238 L128 340" stroke="#0c0a10" stroke-width="4"/>
+          <!-- Face -->
+          <path d="M52 128 Q54 78 110 78 Q166 78 168 130 Q168 214 110 224 Q52 214 52 128 Z" fill="#f7f1e3" stroke="#0c0a10" stroke-width="5"/>
+          <!-- Forehead Gem -->
+          <ellipse cx="110" cy="96" rx="14" ry="10" fill="#ffffff" stroke="#0c0a10" stroke-width="3.5"/>
+          <!-- Pointed Nose -->
+          <path d="M108 158 L128 170 L108 176" fill="#f7f1e3" stroke="#0c0a10" stroke-width="3.5" stroke-linejoin="round"/>
+          ${brows}
+          <!-- Eyes -->
+          <ellipse cx="88" cy="156" rx="10" ry="12" fill="#ffffff" stroke="#0c0a10" stroke-width="3"/>
+          <circle cx="90" cy="156" r="5" fill="#0f766e"/>
+          <ellipse cx="132" cy="156" rx="10" ry="12" fill="#ffffff" stroke="#0c0a10" stroke-width="3"/>
+          <circle cx="130" cy="156" r="5" fill="#0f766e"/>
+          ${blush}
+          ${mouth}
+        </svg>`;
+    }
+
+    function lapisBustSVG(mood = 'guarded') {
+      const mouth = mood === 'smirk'
+        ? `<path d="M90 194 Q112 200 128 188" stroke="#0c0a10" stroke-width="3.8" fill="none" stroke-linecap="round"/>`
+        : mood === 'blush'
+          ? `<path d="M96 194 Q110 202 124 194" stroke="#0c0a10" stroke-width="3.5" fill="none" stroke-linecap="round"/>`
+          : `<path d="M92 195 H126" stroke="#0c0a10" stroke-width="3.8" stroke-linecap="round"/>`;
+      const brows = mood === 'tense'
+        ? `<path d="M72 136 L98 146 M146 136 L120 146" stroke="#0c0a10" stroke-width="4.5" stroke-linecap="round"/>`
+        : `<path d="M74 140 L100 138 M120 138 L146 140" stroke="#0c0a10" stroke-width="3.2" stroke-linecap="round"/>`;
+      const blush = mood === 'blush'
+        ? `<ellipse cx="78" cy="178" rx="15" ry="7.5" fill="#f43f5e" opacity="0.58"/><ellipse cx="142" cy="178" rx="15" ry="7.5" fill="#f43f5e" opacity="0.58"/>`
+        : '';
+
+      return `
+        <svg viewBox="0 0 220 340" class="w-full h-full drop-shadow-[0_10px_24px_rgba(0,0,0,0.85)]">
+          <!-- Angular Blue Bob -->
+          <path d="M18 168 L36 66 L110 52 L184 66 L202 168 L212 204 H8 Z" fill="#1d4ed8" stroke="#0c0a10" stroke-width="5" stroke-linejoin="round"/>
+          <!-- Neck & Crop Top -->
+          <rect x="94" y="212" width="32" height="34" fill="#38bdf8" stroke="#0c0a10" stroke-width="4"/>
+          <path d="M34 340 L48 242 H172 L186 340 Z" fill="#2563eb" stroke="#0c0a10" stroke-width="5" stroke-linejoin="round"/>
+          <!-- Gold Ribbon Tie -->
+          <rect x="44" y="302" width="132" height="16" fill="#fbbf24" stroke="#0c0a10" stroke-width="3.5"/>
+          <path d="M110 318 L92 340 M110 318 L128 340" stroke="#fbbf24" stroke-width="7" stroke-linecap="round"/>
+          <!-- Face -->
+          <path d="M52 130 Q54 84 110 84 Q166 84 168 130 Q168 214 110 222 Q52 214 52 130 Z" fill="#38bdf8" stroke="#0c0a10" stroke-width="5"/>
+          ${brows}
+          <!-- Eyes -->
+          <ellipse cx="86" cy="158" rx="10" ry="11" fill="#ffffff" stroke="#0c0a10" stroke-width="3"/>
+          <circle cx="86" cy="158" r="5" fill="#0c0a10"/>
+          <ellipse cx="134" cy="158" rx="10" ry="11" fill="#ffffff" stroke="#0c0a10" stroke-width="3"/>
+          <circle cx="134" cy="158" r="5" fill="#0c0a10"/>
+          ${blush}
+          ${mouth}
+        </svg>`;
+    }
+
+    function setPortraitMood(who, mood) {
+      if (who === 'pearl') document.getElementById('pearlCgSvg').innerHTML = pearlBustSVG(mood);
+      if (who === 'lapis') document.getElementById('lapisCgSvg').innerHTML = lapisBustSVG(mood);
+    }
+
+    // --- Swap Art Uploads ---
+    function toggleSwapDrawer() {
+      document.getElementById('swapDrawer').classList.toggle('hidden');
+    }
+
+    function handleArtUpload(event, target) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        const url = e.target?.result;
+        if (!url) return;
+        const map = {
+          pearlMini: ['pearlMiniCustom', 'pearlMiniSvg'],
+          lapisMini: ['lapisMiniCustom', 'lapisMiniSvg'],
+          pearlCg: ['pearlCgCustom', 'pearlCgSvg'],
+          lapisCg: ['lapisCgCustom', 'lapisCgSvg']
+        };
+        const [imgId, svgId] = map[target];
+        document.getElementById(imgId).src = url;
+        document.getElementById(imgId).classList.remove('hidden');
+        document.getElementById(svgId).classList.add('hidden');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function restoreDefaultArt() {
+      [
+        ['pearlMiniCustom', 'pearlMiniSvg'],
+        ['lapisMiniCustom', 'lapisMiniSvg'],
+        ['pearlCgCustom', 'pearlCgSvg'],
+        ['lapisCgCustom', 'lapisCgSvg']
+      ].forEach(([imgId, svgId]) => {
+        document.getElementById(imgId).classList.add('hidden');
+        document.getElementById(svgId).classList.remove('hidden');
+      });
+    }
+
+    // --- Game World State ---
+    const state = {
+      phase: 1, // 1: Pearl->Stand, 3: Lapis->Railing, 5: Done
+      controlling: 'pearl',
+      pearlX: 28,
+      pearlY: 48,
+      lapisX: 19,
+      lapisY: 50,
+      facing: 1,
+      inCg: false,
+      activeHotspot: null,
+      stepTimer: 0
+    };
+
+    const keys = { left: false, right: false, up: false, down: false };
+    const HOTSPOTS = {
+      milkshake: { x: 80, y: 34, radius: 22 },
+      railing: { x: 18, y: 34, radius: 22 }
+    };
+
+    function updateSprites() {
+      const pEl = document.getElementById('pearlSprite');
+      const lEl = document.getElementById('lapisSprite');
+      pEl.style.left = `${state.pearlX}%`;
+      pEl.style.top = `${state.pearlY}%`;
+      pEl.style.transform = `scaleX(${state.controlling === 'pearl' ? state.facing : -1})`;
+
+      lEl.style.left = `${state.lapisX}%`;
+      lEl.style.top = `${state.lapisY}%`;
+      lEl.style.transform = `scaleX(${state.controlling === 'lapis' ? state.facing : (state.pearlX >= state.lapisX ? 1 : -1)})`;
+    }
+
+    function checkHotspots() {
+      const hsId = state.phase === 1 ? 'milkshake' : state.phase === 3 ? 'railing' : null;
+      document.getElementById('badge-milkshake').classList.toggle('hidden', state.phase !== 1);
+      document.getElementById('badge-railing').classList.toggle('hidden', state.phase !== 3);
+
+      state.activeHotspot = null;
+      if (hsId) {
+        const hs = HOTSPOTS[hsId];
+        const px = state.controlling === 'pearl' ? state.pearlX : state.lapisX;
+        const py = state.controlling === 'pearl' ? state.pearlY : state.lapisY;
+        if (Math.hypot(px - hs.x, py - hs.y) < hs.radius) {
+          state.activeHotspot = hsId;
+        }
+      }
+
+      const btn = document.getElementById('interactBtn');
+      const hint = document.getElementById('promptHint');
+      if (state.activeHotspot) {
+        btn.classList.add('interact-ready');
+        hint.classList.remove('hidden');
+      } else {
+        btn.classList.remove('interact-ready');
+        hint.classList.add('hidden');
+      }
+    }
+
+    let lastTime = performance.now();
+    function loop(now) {
+      const dt = Math.min((now - lastTime) / 1000, 0.05);
+      lastTime = now;
+
+      if (!state.inCg && (state.phase === 1 || state.phase === 3)) {
+        let vx = (keys.right ? 1 : 0) - (keys.left ? 1 : 0);
+        let vy = (keys.down ? 1 : 0) - (keys.up ? 1 : 0);
+        const activeEl = document.getElementById(state.controlling === 'pearl' ? 'pearlSprite' : 'lapisSprite');
+        const otherEl = document.getElementById(state.controlling === 'pearl' ? 'lapisSprite' : 'pearlSprite');
+
+        if (vx !== 0 || vy !== 0) {
+          const m = Math.hypot(vx, vy);
+          vx /= m; vy /= m;
+          if (state.controlling === 'pearl') {
+            state.pearlX = Math.max(8, Math.min(92, state.pearlX + vx * 30 * dt));
+            state.pearlY = Math.max(24, Math.min(82, state.pearlY + vy * 38 * dt));
+          } else {
+            state.lapisX = Math.max(8, Math.min(92, state.lapisX + vx * 30 * dt));
+            state.lapisY = Math.max(24, Math.min(82, state.lapisY + vy * 38 * dt));
+          }
+          if (vx !== 0) state.facing = vx > 0 ? 1 : -1;
+          activeEl.classList.add('is-walking');
+          state.stepTimer -= dt;
+          if (state.stepTimer <= 0) { sfxStep(); state.stepTimer = 0.28; }
+        } else {
+          activeEl.classList.remove('is-walking');
+        }
+
+        // Lapis follows Pearl in Phase 1 only
+        if (state.phase === 1) {
+          const tx = state.pearlX - state.facing * 9.5;
+          const ty = state.pearlY + 1.5;
+          const dx = tx - state.lapisX;
+          const dy = ty - state.lapisY;
+          if (Math.hypot(dx, dy) > 1.2) {
+            state.lapisX += dx * Math.min(1, dt * 4);
+            state.lapisY += dy * Math.min(1, dt * 4);
+            otherEl.classList.add('is-walking');
+          } else {
+            otherEl.classList.remove('is-walking');
+          }
+        } else {
+          otherEl.classList.remove('is-walking');
+        }
+
+        updateSprites();
+        checkHotspots();
+      }
+      requestAnimationFrame(loop);
+    }
+
+    // Input listeners
+    window.addEventListener('keydown', e => {
+      if (state.inCg) {
+        if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); advanceDialogue(); }
+        return;
+      }
+      const k = e.key.toLowerCase();
+      if (e.key === 'ArrowLeft' || k === 'a') { e.preventDefault(); keys.left = true; }
+      if (e.key === 'ArrowRight' || k === 'd') { e.preventDefault(); keys.right = true; }
+      if (e.key === 'ArrowUp' || k === 'w') { e.preventDefault(); keys.up = true; }
+      if (e.key === 'ArrowDown' || k === 's') { e.preventDefault(); keys.down = true; }
+      if (k === 'e' || e.key === ' ') { e.preventDefault(); handleInteract(); }
+    });
+    window.addEventListener('keyup', e => {
+      const k = e.key.toLowerCase();
+      if (e.key === 'ArrowLeft' || k === 'a') keys.left = false;
+      if (e.key === 'ArrowRight' || k === 'd') keys.right = false;
+      if (e.key === 'ArrowUp' || k === 'w') keys.up = false;
+      if (e.key === 'ArrowDown' || k === 's') keys.down = false;
+    });
+    window.addEventListener('blur', () => {
+      keys.left = keys.right = keys.up = keys.down = false;
+    });
+    document.querySelectorAll('.dpad-btn').forEach(btn => {
+      const dir = btn.dataset.dir;
+      const start = e => { e.preventDefault(); getAudio(); keys[dir] = true; };
+      const end = e => { e.preventDefault(); keys[dir] = false; };
+      btn.addEventListener('pointerdown', start);
+      btn.addEventListener('pointerup', end);
+      btn.addEventListener('pointercancel', end);
+      btn.addEventListener('pointerleave', end);
+      btn.addEventListener('touchstart', start, { passive: false });
+      btn.addEventListener('touchend', end, { passive: false });
+      btn.addEventListener('touchcancel', end, { passive: false });
+    });
+
+    // --- Visual Novel Dialogue Engine ---
+    let currentScript = [];
+    let scriptIdx = 0;
+    let typingTimer = null;
+    let isTyping = false;
+    let activeFullText = '';
+    let onScriptComplete = null;
+    // --- Framed CG Illustrations (Pure Black Screen Cut-Ins) ---
+    function getFramedCgSVG(type) {
+      if (type === 'milkshake') {
+        return `
+          <svg viewBox="0 0 420 236" class="w-full h-full bg-[#1e1928]">
+            <rect width="420" height="236" fill="#231c30"/>
+            <path d="M0 165 Q210 130 420 165 V236 H0 Z" fill="#171220"/>
+            <!-- Counter -->
+            <rect x="0" y="168" width="420" height="68" fill="#3a2520" stroke="#0c0a10" stroke-width="5"/>
+            <!-- Blueberry Milkshake -->
+            <path d="M168 176 L178 106 H242 L252 176 Z" fill="#93c5fd" stroke="#0c0a10" stroke-width="5"/>
+            <path d="M172 106 Q210 74 248 106 Z" fill="#f8fafc" stroke="#0c0a10" stroke-width="4.5"/>
+            <path d="M222 106 L236 62" stroke="#fb7185" stroke-width="6" stroke-linecap="round"/>
+            <circle cx="206" cy="84" r="6" fill="#e11d48" stroke="#0c0a10" stroke-width="2.5"/>
+            <!-- Pearl's hand sliding cup -->
+            <path d="M84 150 Q128 136 172 152 L166 172 Q124 166 84 176 Z" fill="#f7f1e3" stroke="#0c0a10" stroke-width="4.5"/>
+            <!-- Sparkle -->
+            <path d="M276 82 L282 96 L296 102 L282 108 L276 122 L270 108 L256 102 L270 96 Z" fill="#fde68a"/>
+          </svg>`;
+      }
+      if (type === 'stepIn') {
+        return `
+          <svg viewBox="0 0 420 236" class="w-full h-full bg-[#15111c]">
+            <rect width="420" height="236" fill="#1b1526"/>
+            <line x1="0" y1="30" x2="420" y2="90" stroke="#5eead4" stroke-width="3" opacity="0.22"/>
+            <line x1="0" y1="150" x2="420" y2="40" stroke="#f5b96b" stroke-width="2.5" opacity="0.18"/>
+            <!-- Sharp Close-Up of Pearl's eyes -->
+            <path d="M72 48 L348 48 L368 188 L52 188 Z" fill="#f7f1e3" stroke="#0c0a10" stroke-width="6"/>
+            <path d="M48 48 L120 12 L300 12 L372 48 L352 98 L68 98 Z" fill="#f5b79f" stroke="#0c0a10" stroke-width="5"/>
+            <ellipse cx="210" cy="68" rx="18" ry="12" fill="#ffffff" stroke="#0c0a10" stroke-width="4"/>
+            <path d="M108 112 L176 128" stroke="#0c0a10" stroke-width="7" stroke-linecap="round"/>
+            <path d="M312 112 L244 128" stroke="#0c0a10" stroke-width="7" stroke-linecap="round"/>
+            <ellipse cx="148" cy="144" rx="22" ry="16" fill="#ffffff" stroke="#0c0a10" stroke-width="4"/>
+            <circle cx="152" cy="144" r="9" fill="#0f766e"/>
+            <ellipse cx="272" cy="144" rx="22" ry="16" fill="#ffffff" stroke="#0c0a10" stroke-width="4"/>
+            <circle cx="268" cy="144" r="9" fill="#0f766e"/>
+          </svg>`;
+      }
+      if (type === 'outcomeA') {
+        return `
+          <svg viewBox="0 0 420 236" class="w-full h-full bg-[#241826]">
+            <rect width="420" height="236" fill="#2c1e30"/>
+            <!-- Lapis leaning stunned & blushing -->
+            <path d="M170 236 L190 95 L250 72 L310 95 L324 236 Z" fill="#1d4ed8" stroke="#0c0a10" stroke-width="5"/>
+            <circle cx="248" cy="126" r="46" fill="#38bdf8" stroke="#0c0a10" stroke-width="5"/>
+            <ellipse cx="226" cy="142" rx="14" ry="7" fill="#f43f5e" opacity="0.65"/>
+            <ellipse cx="272" cy="142" rx="14" ry="7" fill="#f43f5e" opacity="0.65"/>
+            <circle cx="234" cy="124" r="5" fill="#0c0a10"/>
+            <circle cx="264" cy="124" r="5" fill="#0c0a10"/>
+            <!-- Pearl holding Lapis's hand/shoulder close -->
+            <path d="M68 236 L88 100 L152 78 L194 114 L182 236 Z" fill="#f5b79f" stroke="#0c0a10" stroke-width="5"/>
+            <circle cx="152" cy="128" r="42" fill="#f7f1e3" stroke="#0c0a10" stroke-width="5"/>
+            <ellipse cx="136" cy="142" rx="12" ry="6" fill="#fb7185" opacity="0.6"/>
+            <ellipse cx="170" cy="142" rx="12" ry="6" fill="#fb7185" opacity="0.6"/>
+            <path d="M142 152 Q154 162 168 152" fill="none" stroke="#0c0a10" stroke-width="3.5" stroke-linecap="round"/>
+            <path d="M126 196 Q190 172 246 196" fill="none" stroke="#5eead4" stroke-width="14" stroke-linecap="round"/>
+            <path d="M312 64 L322 50 Q332 62 320 76 Q308 66 312 64 Z" fill="#fb7185"/>
+          </svg>`;
+      }
+      return `
+        <svg viewBox="0 0 420 236" class="w-full h-full bg-[#1a202c]">
+          <rect width="420" height="236" fill="#1e2430"/>
+          <rect x="0" y="162" width="420" height="74" fill="#12161e"/>
+          <!-- Distant silhouette gap between them -->
+          <path d="M128 236 L140 120 L168 112 L182 140 L188 236 Z" fill="#2dd4bf" opacity="0.65" stroke="#0c0a10" stroke-width="4"/>
+          <circle cx="156" cy="96" r="22" fill="#f7f1e3" opacity="0.75" stroke="#0c0a10" stroke-width="4"/>
+          <path d="M244 236 L252 126 L282 118 L296 144 L302 236 Z" fill="#1d4ed8" opacity="0.65" stroke="#0c0a10" stroke-width="4"/>
+          <circle cx="272" cy="100" r="22" fill="#38bdf8" opacity="0.75" stroke="#0c0a10" stroke-width="4"/>
+        </svg>`;
+    }
+
+    let framedCgCallback = null;
+    function showFramedCg(type, speaker, text, colorHex, onDone) {
+      document.getElementById('framedCgArtBox').innerHTML = getFramedCgSVG(type);
+      document.getElementById('framedCgSpeaker').textContent = speaker;
+      const textEl = document.getElementById('framedCgText');
+      textEl.textContent = `"${text}"`;
+      textEl.style.color = colorHex || '#f59ec4';
+      framedCgCallback = onDone || null;
+      document.getElementById('framedCgOverlay').classList.remove('cg-hidden');
+    }
+
+    function advanceFramedCg() {
+      document.getElementById('framedCgOverlay').classList.add('cg-hidden');
+      if (framedCgCallback) {
+        const cb = framedCgCallback;
+        framedCgCallback = null;
+        cb();
+      }
+    }
+
+    function showCgOverlay() {
+      state.inCg = true;
+      keys.left = keys.right = keys.up = keys.down = false;
+      document.body.classList.add('in-cg');
+      document.getElementById('summaryCard').classList.add('hidden');
+      document.getElementById('dialogueBox').classList.remove('hidden');
+      document.getElementById('cgOverlay').classList.remove('cg-hidden');
+    }
+
+    function hideCgOverlay() {
+      state.inCg = false;
+      document.body.classList.remove('in-cg');
+      document.getElementById('cgOverlay').classList.add('cg-hidden');
+    }
+
+    function playScript(script, onDone) {
+      currentScript = script;
+      scriptIdx = 0;
+      onScriptComplete = onDone || null;
+      renderScriptLine();
+    }
+
+    function renderScriptLine() {
+      const line = currentScript[scriptIdx];
+      if (!line) return;
+
+      const nameplate = document.getElementById('speakerNameplate');
+      const textEl = document.getElementById('dialogueText');
+      const counter = document.getElementById('lineCounter');
+      const pearlP = document.getElementById('pearlPortrait');
+      const lapisP = document.getElementById('lapisPortrait');
+      const drunkP = document.getElementById('drunkSlot');
+
+      nameplate.textContent = line.speaker || '';
+      counter.textContent = `${scriptIdx + 1} / ${currentScript.length}`;
+      textEl.style.color = line.color || '#f59ec4';
+
+      // Mood updates
+      if (line.pearlMood) setPortraitMood('pearl', line.pearlMood);
+      if (line.lapisMood) setPortraitMood('lapis', line.lapisMood);
+
+      const leftCluster = document.getElementById('leftBustCluster');
+      const isShared = leftCluster.classList.contains('shared-side');
+      const spk = (line.speaker || '').toUpperCase();
+
+      // Slide Pearl onto Lapis's side when specified in Scene 2
+      if (line.pearlSlide) {
+        pearlP.classList.remove('hidden', 'slot-offstage');
+        pearlP.dataset.entered = 'true';
+      }
+
+      if (isShared) {
+        const pearlEntered = pearlP.dataset.entered === 'true';
+        if (pearlEntered) {
+          pearlP.classList.remove('hidden', 'slot-offstage', 'portrait-dim');
+          lapisP.classList.remove('portrait-dim');
+          if (spk === 'PEARL') {
+            pearlP.classList.add('slot-lead');
+            pearlP.classList.remove('slot-support');
+            lapisP.classList.add('slot-support');
+            lapisP.classList.remove('slot-lead');
+          } else if (spk === 'LAPIS') {
+            lapisP.classList.add('slot-lead');
+            lapisP.classList.remove('slot-support');
+            pearlP.classList.add('slot-support');
+            pearlP.classList.remove('slot-lead');
+          } else {
+            // Drunk guys speaking: keep both clearly framed on the left side
+            pearlP.classList.remove('slot-lead');
+            pearlP.classList.add('slot-support');
+            lapisP.classList.add('slot-lead');
+            lapisP.classList.remove('slot-support');
+          }
+        } else {
+          // Pearl hasn't stepped in yet
+          pearlP.classList.add('slot-offstage');
+          lapisP.classList.add('slot-lead');
+          lapisP.classList.remove('slot-support', 'portrait-dim');
+          if (spk !== 'LAPIS') lapisP.classList.add('portrait-dim');
+        }
+      } else {
+        // Non-confrontational scene: separated on opposite sides
+        pearlP.classList.remove('slot-lead', 'slot-support', 'slot-offstage');
+        lapisP.classList.remove('slot-lead', 'slot-support', 'slot-offstage');
+        pearlP.classList.toggle('portrait-dim', spk !== 'PEARL' && !pearlP.classList.contains('hidden'));
+        lapisP.classList.toggle('portrait-dim', spk !== 'LAPIS' && !lapisP.classList.contains('hidden'));
+      }
+
+      if (drunkP) drunkP.classList.toggle('portrait-dim', spk !== 'DRUNK GUYS');
+
+      // Subtle speaking bounce
+      if (spk === 'PEARL') {
+        pearlP.classList.remove('speaking-bounce');
+        void pearlP.offsetWidth;
+        pearlP.classList.add('speaking-bounce');
+      } else if (spk === 'LAPIS') {
+        lapisP.classList.remove('speaking-bounce');
+        void lapisP.offsetWidth;
+        lapisP.classList.add('speaking-bounce');
+      }
+
+      if (line.sfx === 'throat') {
+        sfxThroatClear();
+        document.getElementById('cgOverlay').classList.remove('shake-now');
+        void document.getElementById('cgOverlay').offsetWidth;
+        document.getElementById('cgOverlay').classList.add('shake-now');
+      } else if (line.sfx === 'tension') {
+        sfxTensionHum();
+      } else {
+        sfxBlip(spk);
+      }
+
+      // Typewriter effect
+      clearInterval(typingTimer);
+      activeFullText = line.text || '';
+      textEl.textContent = '';
+      isTyping = true;
+      let i = 0;
+      typingTimer = setInterval(() => {
+        if (i < activeFullText.length) {
+          textEl.textContent += activeFullText.charAt(i);
+          i++;
+        } else {
+          clearInterval(typingTimer);
+          isTyping = false;
+        }
+      }, 18);
+    }
+
+    function triggerMilkshakeScene() {
+      const pearlP = document.getElementById('pearlPortrait');
+      const lapisP = document.getElementById('lapisPortrait');
+      const drunkP = document.getElementById('drunkSlot');
+      const leftCluster = document.getElementById('leftBustCluster');
+      const rightCluster = document.getElementById('rightBustCluster');
+      // Scene 1 layout: Pearl left, Lapis right (separated)
+      leftCluster.classList.remove('shared-side');
+      leftCluster.appendChild(pearlP);
+      rightCluster.appendChild(lapisP);
+      pearlP.dataset.entered = 'false';
+      pearlP.classList.remove('hidden', 'pearl-slide-left', 'slot-lead', 'slot-support', 'slot-offstage');
+      lapisP.classList.remove('hidden', 'lapis-shift-right', 'slot-lead', 'slot-support', 'slot-offstage');
+      drunkP.classList.add('hidden');
+      document.getElementById('choiceContainer').classList.add('hidden');
+      document.getElementById('advanceCaret').classList.remove('hidden');
+
+      showCgOverlay();
+      playScript([
+        { speaker: 'Pearl', text: 'There you are! The boardwalk is actually rather peaceful tonight, isn’t it?', color: '#99f6e4', pearlMood: 'warm', lapisMood: 'guarded' },
+        { speaker: 'Lapis', text: 'Yeah. I guess it beats staring at the ocean alone.', color: '#93c5fd' },
+        { speaker: 'Pearl', text: 'Well, since we’re already here... would you like a blueberry milkshake? My treat.', color: '#99f6e4', pearlMood: 'blush', lapisMood: 'blush' },
+        { speaker: 'Lapis', text: '...Sure. Thanks, Pearl.', color: '#93c5fd', lapisMood: 'smirk' }
+      ], () => {
+        showFramedCg('milkshake', 'Pearl', 'Wait right by the railing while they blend it, alright? I’ll bring it straight over.', '#99f6e4', () => {
+          hideCgOverlay();
+          // Switch control to Lapis!
+          state.phase = 3;
+          state.controlling = 'lapis';
+          state.pearlX = 79; state.pearlY = 40;
+          state.lapisX = 56; state.lapisY = 48;
+          state.facing = -1;
+          document.getElementById('controlBadge').textContent = 'Controlling: LAPIS';
+          document.getElementById('controlDot').className = 'w-2.5 h-2.5 rounded-full bg-blue-400 shadow-[0_0_8px_rgba(96,165,250,0.9)]';
+          document.getElementById('objectiveText').textContent = 'Walk to the Ocean Railing';
+          document.getElementById('sproutBarFill').style.width = '50%';
+          const banner = document.getElementById('switchBanner');
+          banner.classList.remove('hidden', 'banner-anim');
+          void banner.offsetWidth;
+          banner.classList.add('banner-anim');
+          updateSprites();
+          checkHotspots();
+        });
+      });
+    }
+
+    function triggerRailingScene() {
+      const pearlP = document.getElementById('pearlPortrait');
+      const lapisP = document.getElementById('lapisPortrait');
+      const drunkP = document.getElementById('drunkSlot');
+      const leftCluster = document.getElementById('leftBustCluster');
+      const rightCluster = document.getElementById('rightBustCluster');
+
+      // Scene 2 layout: Lapis left, 3 Drunk Guys right; Pearl slides in beside Lapis
+      leftCluster.classList.add('shared-side');
+      leftCluster.appendChild(pearlP);
+      leftCluster.appendChild(lapisP);
+      rightCluster.appendChild(drunkP);
+      pearlP.dataset.entered = 'false';
+      pearlP.classList.remove('hidden', 'pearl-slide-left', 'slot-lead', 'slot-support');
+      pearlP.classList.add('slot-offstage');
+      lapisP.classList.remove('hidden', 'lapis-shift-right', 'slot-support');
+      lapisP.classList.add('slot-lead');
+      drunkP.classList.remove('hidden');
+      document.getElementById('choiceContainer').classList.add('hidden');
+      document.getElementById('advanceCaret').classList.remove('hidden');
+
+      showCgOverlay();
+      playScript([
+        { speaker: 'Drunk Guys', text: 'Hey, blue—standing out here all by yourself? Come hang with us.', color: '#e2e8f0', lapisMood: 'tense', sfx: 'tension' },
+        { speaker: 'Lapis', text: 'Back off. I’m not interested.', color: '#93c5fd', lapisMood: 'tense' },
+        { speaker: 'Drunk Guys', text: 'Oh, come on, don’t be like that—just one drink—', color: '#e2e8f0' },
+        { speaker: 'Pearl', text: 'Ahem.', color: '#99f6e4', pearlMood: 'sharp', pearlSlide: true, sfx: 'throat' },
+        { speaker: 'Pearl', text: 'I believe she already told you she isn’t interested.', color: '#99f6e4', pearlMood: 'sharp', lapisMood: 'guarded' }
+      ], () => {
+        showFramedCg('stepIn', 'Pearl', '(How should I handle this...?)', '#fde68a', () => {
+          document.getElementById('choiceContainer').classList.remove('hidden');
+          document.getElementById('advanceCaret').classList.add('hidden');
+          document.getElementById('speakerNameplate').textContent = 'Decision';
+          document.getElementById('dialogueText').textContent = 'Choose how Pearl steps in to protect Lapis.';
+          document.getElementById('dialogueText').style.color = '#fde68a';
+        });
+      });
+    }
+
+    function pickDecision(choice) {
+      document.getElementById('choiceContainer').classList.add('hidden');
+      document.getElementById('advanceCaret').classList.remove('hidden');
+      state.phase = 5;
+
+      if (choice === 'A') {
+        playScript([
+          { speaker: 'Pearl', text: 'Step away from my girlfriend. Now.', color: '#99f6e4', pearlMood: 'blush', lapisMood: 'blush', pearlSlide: true },
+          { speaker: 'Drunk Guys', text: 'Whoa—alright, alright, our bad! Let’s get out of here.', color: '#e2e8f0' },
+          { speaker: 'Lapis', text: '...Girlfriend?', color: '#93c5fd', lapisMood: 'blush' }
+        ], () => {
+          showFramedCg('outcomeA', 'Pearl', 'I—I only said that to make them leave! Unless... you didn’t mind?', '#f59ec4', () => {
+            showSummary('A');
+          });
+        });
+      } else {
+        playScript([
+          { speaker: 'Pearl', text: 'Gentlemen, the boardwalk is public, and you are trespassing on someone’s peace. Move along before I call the police.', color: '#99f6e4', pearlMood: 'sharp', lapisMood: 'guarded', pearlSlide: true },
+          { speaker: 'Drunk Guys', text: 'Tch. Whatever, let’s go.', color: '#e2e8f0' },
+          { speaker: 'Lapis', text: 'Thanks, Pearl. I had it handled, though.', color: '#93c5fd', lapisMood: 'guarded' }
+        ], () => {
+          showFramedCg('outcomeB', 'Pearl', 'Of course. I just wanted to be certain you were safe.', '#cbd5e1', () => {
+            showSummary('B');
+          });
+        });
+      }
+    }
+
+    let lastInteractTime = 0;
+    function handleInteract() {
+      const now = Date.now();
+      if (now - lastInteractTime < 180) return;
+      lastInteractTime = now;
+      getAudio();
+
+      // If dialogue is open, let ACT advance it (or advance framed CG)
+      if (!document.getElementById('framedCgOverlay').classList.contains('cg-hidden')) {
+        advanceFramedCg();
+        return;
+      }
+      if (state.inCg) {
+        if (document.getElementById('choiceContainer').classList.contains('hidden')) {
+          advanceDialogue();
+        }
+        return;
+      }
+
+      if (state.activeHotspot === 'milkshake' && state.phase === 1) {
+        triggerMilkshakeScene();
+      } else if (state.activeHotspot === 'railing' && state.phase === 3) {
+        triggerRailingScene();
+      }
+    }
+
+    // Bind reliable touch/pointer/click on the ACT button
+    const interactBtnEl = document.getElementById('interactBtn');
+    if (interactBtnEl) {
+      interactBtnEl.addEventListener('pointerdown', e => {
+        e.preventDefault();
+        handleInteract();
+      });
+      interactBtnEl.addEventListener('touchstart', e => {
+        e.preventDefault();
+        handleInteract();
+      }, { passive: false });
+      interactBtnEl.addEventListener('click', e => {
+        e.preventDefault();
+        handleInteract();
+      });
+    }
+
+    function advanceDialogue() {
+      if (isTyping) {
+        clearInterval(typingTimer);
+        document.getElementById('dialogueText').textContent = activeFullText;
+        isTyping = false;
+        return;
+      }
+      if (scriptIdx < currentScript.length - 1) {
+        scriptIdx++;
+        renderScriptLine();
+      } else if (onScriptComplete) {
+        const cb = onScriptComplete;
+        onScriptComplete = null;
+        cb();
+      }
+    }
+
+    function showSummary(choice) {
+      document.getElementById('dialogueBox').classList.add('hidden');
+      const card = document.getElementById('summaryCard');
+      const tag = document.getElementById('summaryTag');
+      const title = document.getElementById('summaryTitle');
+      const body = document.getElementById('summaryBody');
+
+      if (choice === 'A') {
+        document.getElementById('sproutBarFill').style.width = '100%';
+        document.getElementById('sproutLabel').textContent = 'Care / Warmth Clue';
+        tag.textContent = 'Option A • Protective Warmth';
+        title.textContent = 'Fake Girlfriend Bluff 🌸';
+        body.textContent = 'Pearl pulled Lapis close and shut the guys down firmly. Lapis’s surprised blush lingered—unlocking the Care & Warmth clue leading toward Bloom.';
+      } else {
+        document.getElementById('sproutBarFill').style.width = '45%';
+        document.getElementById('sproutLabel').textContent = 'Guarded Drift';
+        tag.textContent = 'Option B • Calm Authority';
+        title.textContent = 'Polite Distance 🍂';
+        body.textContent = 'Pearl diffused the situation with cool, no-nonsense authority. Safe and effective, yet the quiet wall between them stayed firmly intact.';
+      }
+      card.classList.remove('hidden');
+    }
+
+    function resetTestRun() {
+      clearInterval(typingTimer);
+      state.phase = 1;
+      state.controlling = 'pearl';
+      state.pearlX = 28; state.pearlY = 48;
+      state.lapisX = 19; state.lapisY = 50;
+      state.facing = 1;
+      state.inCg = false;
+      document.body.classList.remove('in-cg');
+      document.getElementById('cgOverlay').classList.add('cg-hidden');
+      document.getElementById('leftBustCluster').classList.remove('shared-side');
+      document.getElementById('pearlPortrait').dataset.entered = 'false';
+      document.getElementById('pearlPortrait').classList.remove('slot-lead', 'slot-support', 'slot-offstage');
+      document.getElementById('lapisPortrait').classList.remove('slot-lead', 'slot-support', 'slot-offstage');
+      document.getElementById('drunkSlot').classList.add('hidden');
+      document.getElementById('advanceCaret').classList.remove('hidden');
+      document.getElementById('controlBadge').textContent = 'Controlling: PEARL';
+      document.getElementById('controlDot').className = 'w-2.5 h-2.5 rounded-full bg-teal-300 shadow-[0_0_8px_rgba(94,234,212,0.9)]';
+      document.getElementById('objectiveText').textContent = 'Walk up to the Milkshake Stand';
+      document.getElementById('sproutBarFill').style.width = '20%';
+      document.getElementById('sproutLabel').textContent = 'Pillar I: Friendship';
+      updateSprites();
+      checkHotspots();
+    }
+
+    // Boot
+    setPortraitMood('pearl', 'warm');
+    setPortraitMood('lapis', 'guarded');
+    updateSprites();
+    checkHotspots();
+    requestAnimationFrame(loop);
+  </script>
+</body>
+</html>
